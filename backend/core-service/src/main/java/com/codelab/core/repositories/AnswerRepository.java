@@ -1,6 +1,7 @@
 package com.codelab.core.repositories;
 
 import com.codelab.core.entities.Answer;
+import com.codelab.core.entities.VerificationStatus;
 
 import java.util.*;
 
@@ -13,5 +14,12 @@ public interface AnswerRepository extends JpaRepository<Answer, Long> {
 
   @EntityGraph(attributePaths = {"user", "question"})
   Optional<Answer> findWithDetailsById(Long id);
+
+  boolean existsByUserIdAndQuestionIdAndVerificationStatusAndIdNot(
+          Long userId,
+          Long questionId,
+          VerificationStatus verificationStatus,
+          Long id
+  );
 
 }

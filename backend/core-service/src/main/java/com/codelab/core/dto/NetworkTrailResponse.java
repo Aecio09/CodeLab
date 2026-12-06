@@ -18,6 +18,7 @@ public record NetworkTrailResponse(List<NetworkTrailTopic> topics) {
     public record NetworkTrailItem(
             Long questionId,
             String title,
+            String description,
             String type,                // MULTIPLE_CHOICE, PRACTICE
             String difficulty,          // EASY, MEDIUM, HARD
             String status               // COMPLETED, AVAILABLE, LOCKED

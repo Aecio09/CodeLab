@@ -15,6 +15,9 @@ public class QuestionNetwork {
     @Column(length = 3000, nullable = false)
     private String title;
 
+    @Column(length = 5000)
+    private String description;
+
     @Column(columnDefinition = "json", nullable = false)
     private String scenery;
 

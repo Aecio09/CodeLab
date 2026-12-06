@@ -160,9 +160,10 @@ export function NetworkTrailPage() {
     ? ''
     : labLocked
       ? 'Conclua o lab anterior para desbloquear este desafio.'
-      : labComplete
-        ? 'Você concluiu este lab. Revisite a topologia e revise sua configuração.'
-        : 'Abra o terminal, configure a topologia e envie para correção.'
+      : selectedLab.description?.trim() ||
+        (labComplete
+          ? 'Você concluiu este lab. Revisite a topologia e revise sua configuração.'
+          : 'Abra o terminal, configure a topologia e envie para correção.')
 
   const sidebarItems = [
     { key: 'trilha', label: 'Minha Trilha', icon: 'map', href: '/trilha' },

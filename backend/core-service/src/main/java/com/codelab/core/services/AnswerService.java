@@ -6,7 +6,6 @@ import com.codelab.core.kafka.AnswerEventProducer;
 import com.codelab.core.repositories.*;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -91,35 +90,5 @@ public class AnswerService {
 
     public List<Answer> getUserAnswersById(long id) {
         return answerRepository.findByUserId(id);
-    }
-
-    /**
-     * Aplica pontos ao usuário quando a verificação for aprovada (chamado pelo AnswerVerifiedConsumer
-     * se quiser mover a lógica de gamificação para cá futuramente).
-     * Por ora a gamificação (streak/pontos) é processada após confirmação via answers.verified.
-     */
-    private void applyPoints(User user, Question question, boolean success) {
-        float basePoints = switch (question.getDifficulty()) {
-            case EASY -> 500f;
-            case MEDIUM -> 1000f;
-            case HARD -> 2000f;
-        };
-        float change = success ? basePoints : -(basePoints / 2f);
-        user.setUserPoints(Math.max(0, user.getUserPoints() + change));
-    }
-
-    private void updateStreak(User user) {
-        java.time.LocalDate today = java.time.LocalDate.now();
-        if (user.getLastActivityDate() == null) {
-            user.setUserStreak(1);
-        } else {
-            java.time.LocalDate last = user.getLastActivityDate().toLocalDate();
-            if (today.isEqual(last.plusDays(1))) {
-                user.setUserStreak(user.getUserStreak() + 1);
-            } else if (today.isAfter(last.plusDays(1))) {
-                user.setUserStreak(1);
-            }
-        }
-        user.setLastActivityDate(LocalDateTime.now());
     }
 }

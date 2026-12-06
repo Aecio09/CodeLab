@@ -1,6 +1,7 @@
 [
   {
     "title": "Modulo 1 - Dois hosts na mesma rede",
+    "description": "O PC1 já está configurado com o IP 192.168.1.10/24 na interface eth0, mas o PC2 está em outra sub-rede (192.168.2.20). Altere a interface eth0 do PC2 para o IP 192.168.1.20 com máscara 255.255.255.0 para colocá-los na mesma rede.",
     "type": "PRACTICE",
     "topic": "BASIC_NETWORKING",
     "difficulty": "EASY",
@@ -35,6 +36,7 @@
   },
   {
     "title": "Modulo 2 - Primeiro IP do host",
+    "description": "A interface eth0 do PC1 está sem endereço IP. Configure na interface eth0 do PC1 o endereço IP 10.0.0.10 com máscara 255.255.255.0 e garanta que a interface permaneça ativa (no shutdown).",
     "type": "PRACTICE",
     "topic": "BASIC_NETWORKING",
     "difficulty": "EASY",
@@ -63,6 +65,7 @@
   },
   {
     "title": "Modulo 3 - Gateway padrao do host",
+    "description": "O PC1 já possui o IP 192.168.1.10/24 na interface eth0, mas está sem gateway padrão. Configure o gateway padrão do PC1 para o endereço do roteador R1 (192.168.1.1).",
     "type": "PRACTICE",
     "topic": "BASIC_NETWORKING",
     "difficulty": "EASY",
@@ -95,6 +98,7 @@
   },
   {
     "title": "Modulo 4 - Corrigindo a mascara",
+    "description": "O PC2 está com a máscara de sub-rede incorreta (255.255.0.0) na interface eth0. Ajuste a interface eth0 do PC2 para manter o IP 192.168.10.20 e usar a máscara 255.255.255.0, igual à do PC1.",
     "type": "PRACTICE",
     "topic": "BASIC_NETWORKING",
     "difficulty": "MEDIUM",
@@ -127,6 +131,7 @@
   },
   {
     "title": "Modulo 5 - VLAN de vendas",
+    "description": "No switch SW1, crie a VLAN 10 com o nome VENDAS e configure as interfaces fa0/1 e fa0/2 em modo access na VLAN 10.",
     "type": "PRACTICE",
     "topic": "BASIC_NETWORKING",
     "difficulty": "MEDIUM",
@@ -160,6 +165,7 @@
   },
   {
     "title": "Modulo 6 - Reativando a interface",
+    "description": "A interface gi0/1 do roteador R1 está desativada (shutdown) e sem endereço IP. No R1, configure a interface gi0/1 com o IP 10.0.0.1, máscara 255.255.255.0, e ative-a (no shutdown).",
     "type": "PRACTICE",
     "topic": "BASIC_NETWORKING",
     "difficulty": "MEDIUM",
@@ -194,6 +200,7 @@
   },
   {
     "title": "Modulo 7 - Rota estatica",
+    "description": "O PC1 precisa alcançar a rede do servidor SRV1 (172.16.0.0/24). No roteador R1, adicione uma rota estática para a rede 172.16.0.0 com máscara 255.255.255.0 usando como próximo salto (next-hop) o IP 192.168.1.2 do R2.",
     "type": "PRACTICE",
     "topic": "BASIC_NETWORKING",
     "difficulty": "HARD",
@@ -252,6 +259,7 @@
   },
   {
     "title": "Modulo 8 - Trunk entre switches",
+    "description": "Os switches SW1 e SW2 estão interligados pela porta fa0/24 de cada um. Configure a interface fa0/24 tanto no SW1 quanto no SW2 em modo trunk (switchport mode trunk).",
     "type": "PRACTICE",
     "topic": "BASIC_NETWORKING",
     "difficulty": "HARD",
@@ -289,6 +297,7 @@
   },
   {
     "title": "Modulo 9 - Identificacao do roteador",
+    "description": "Padronize a identificação do roteador R1: altere o hostname do dispositivo para R-EDGE e adicione a descrição link-isp na interface gi0/1.",
     "type": "PRACTICE",
     "topic": "BASIC_NETWORKING",
     "difficulty": "EASY",
@@ -321,6 +330,7 @@
   },
   {
     "title": "Modulo 10 - Duas redes com roteador",
+    "description": "O roteador R1 interliga duas redes: a interface gi0/1 já atende o PC1 (10.0.0.1/24), mas a gi0/2 está sem endereço. Configure a interface gi0/2 do R1 com o IP 10.0.1.1 e máscara 255.255.255.0 (mantendo os gateways padrão 10.0.0.1 no PC1 e 10.0.1.1 no PC2).",
     "type": "PRACTICE",
     "topic": "BASIC_NETWORKING",
     "difficulty": "HARD",

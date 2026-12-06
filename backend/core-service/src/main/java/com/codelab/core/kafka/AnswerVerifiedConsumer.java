@@ -1,8 +1,8 @@
 package com.codelab.core.kafka;
 
-import com.codelab.core.entities.Answer;
 import com.codelab.core.entities.VerificationStatus;
 import com.codelab.core.repositories.AnswerRepository;
+import com.codelab.core.services.GamificationService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -10,16 +10,20 @@ import org.springframework.stereotype.Component;
 
 /**
  * Consome o tópico answers.verified publicado pelo verification-service.
- * Atualiza o status da resposta no banco do core-service.
+ * Atualiza o status da resposta no banco do core-service e aplica pontos/streak.
  */
 @Component
 public class AnswerVerifiedConsumer {
 
     private final AnswerRepository answerRepository;
+    private final GamificationService gamificationService;
     private final ObjectMapper objectMapper;
 
-    public AnswerVerifiedConsumer(AnswerRepository answerRepository, ObjectMapper objectMapper) {
+    public AnswerVerifiedConsumer(AnswerRepository answerRepository,
+                                  GamificationService gamificationService,
+                                  ObjectMapper objectMapper) {
         this.answerRepository = answerRepository;
+        this.gamificationService = gamificationService;
         this.objectMapper = objectMapper;
     }
 
@@ -41,7 +45,9 @@ public class AnswerVerifiedConsumer {
                 return;
             }
 
-            answerRepository.findById(answerId).ifPresentOrElse(answer -> {
+            answerRepository.findWithDetailsById(answerId).ifPresentOrElse(answer -> {
+                boolean wasAlreadyApproved = answer.getVerificationStatus() == VerificationStatus.APPROVED;
+
                 answer.setVerificationStatus(status);
                 if (aiResult != null) {
                     answer.setAiVerificationResult(aiResult);
@@ -50,6 +56,24 @@ public class AnswerVerifiedConsumer {
                     answer.setNodeVerificationResult(nodeResult);
                 }
                 answerRepository.save(answer);
+
+                if (status == VerificationStatus.APPROVED
+                        && !wasAlreadyApproved
+                        && answer.getUser() != null
+                        && answer.getQuestion() != null) {
+                    boolean alreadySolved = answerRepository.existsByUserIdAndQuestionIdAndVerificationStatusAndIdNot(
+                            answer.getUser().getId(),
+                            answer.getQuestion().getId(),
+                            VerificationStatus.APPROVED,
+                            answer.getId()
+                    );
+                    gamificationService.recordApproval(
+                            answer.getUser(),
+                            answer.getQuestion().getDifficulty().name(),
+                            !alreadySolved
+                    );
+                }
+
                 System.out.println("[AnswerVerifiedConsumer] Answer " + answerId + " atualizada para " + status);
             }, () -> System.err.println("[AnswerVerifiedConsumer] Answer não encontrada: " + answerId));
 

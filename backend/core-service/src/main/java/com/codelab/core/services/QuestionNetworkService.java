@@ -6,6 +6,7 @@ import com.codelab.core.dto.StartNetworkQuestionResponse;
 import com.codelab.core.dto.SubmitNetworkQuestionResponse;
 import com.codelab.core.entities.AnswerNetwork;
 import com.codelab.core.entities.QuestionNetwork;
+import com.codelab.core.entities.User;
 import com.codelab.core.entities.VerificationStatus;
 import com.codelab.core.repositories.AnswerNetworkRepository;
 import com.codelab.core.repositories.QuestionNetworkRepository;
@@ -27,6 +28,7 @@ public class QuestionNetworkService {
     private final AnswerNetworkRepository answerNetworkRepository;
     private final UserRepository userRepository;
     private final NetworkTrailService networkTrailService;
+    private final GamificationService gamificationService;
     private final ObjectMapper objectMapper;
 
     public QuestionNetworkService(QuestionNetworkRepository questionNetworkRepository,
@@ -34,12 +36,14 @@ public class QuestionNetworkService {
                                   AnswerNetworkRepository answerNetworkRepository,
                                   UserRepository userRepository,
                                   NetworkTrailService networkTrailService,
+                                  GamificationService gamificationService,
                                   ObjectMapper objectMapper) {
         this.questionNetworkRepository = questionNetworkRepository;
         this.networkEngineClient = networkEngineClient;
         this.answerNetworkRepository = answerNetworkRepository;
         this.userRepository = userRepository;
         this.networkTrailService = networkTrailService;
+        this.gamificationService = gamificationService;
         this.objectMapper = objectMapper;
     }
 
@@ -50,13 +54,21 @@ public class QuestionNetworkService {
     }
 
     /**
-     * Insere as questões do seed que ainda não existem (comparação pelo título).
+     * Insere as questões do seed que ainda não existem (comparação pelo título)
+     * e preenche a descrição em questões antigas do seed que ainda não a possuem.
      * Retorna quantas foram criadas.
      */
     public int seedNetworkQuestions(List<QuestionNetworkCreateRequest> questions) {
         int created = 0;
         for (QuestionNetworkCreateRequest request : questions) {
-            if (questionNetworkRepository.existsByTitle(request.title())) {
+            var existing = questionNetworkRepository.findByTitle(request.title());
+            if (existing.isPresent()) {
+                QuestionNetwork question = existing.get();
+                if ((question.getDescription() == null || question.getDescription().isBlank())
+                        && request.description() != null && !request.description().isBlank()) {
+                    question.setDescription(request.description());
+                    questionNetworkRepository.save(question);
+                }
                 continue;
             }
             createQuestionNetwork(request);
@@ -116,16 +128,28 @@ public class QuestionNetworkService {
         NetworkEngineClient.VerifySessionResponse verify =
                 networkEngineClient.verifySession(sessionId, question.getSceneryAnswers(), authHeader);
 
+        boolean approved = "APPROVED".equals(verify.verdict());
+        User user = principal != null
+                ? userRepository.findByEmail(principal.getName()).orElse(null)
+                : null;
+        boolean alreadySolved = approved && user != null
+                && answerNetworkRepository.existsByUserIdAndQuestionIdAndVerificationStatus(
+                        user.getId(), question.getId(), VerificationStatus.NETWORK_APPROVED);
+
         AnswerNetwork answer = new AnswerNetwork();
         answer.setQuestion(question);
         answer.setAnswer(toJson(verify));
-        answer.setVerificationStatus("APPROVED".equals(verify.verdict())
+        answer.setVerificationStatus(approved
                 ? VerificationStatus.NETWORK_APPROVED
                 : VerificationStatus.NETWORK_REJECTED);
-        if (principal != null) {
-            userRepository.findByEmail(principal.getName()).ifPresent(answer::setUser);
+        if (user != null) {
+            answer.setUser(user);
         }
         answerNetworkRepository.save(answer);
+
+        if (approved && user != null) {
+            gamificationService.recordApproval(user, question.getDifficulty().name(), !alreadySolved);
+        }
 
         return new SubmitNetworkQuestionResponse(answer.getId(), answer.getVerificationStatus(),
                 objectMapper.valueToTree(verify));
@@ -141,6 +165,7 @@ public class QuestionNetworkService {
 
     private void applyQuestionNetwork(QuestionNetwork question, QuestionNetworkCreateRequest request) {
         question.setTitle(request.title());
+        question.setDescription(request.description());
         question.setScenery(request.scenery().toString());
         question.setSceneryAnswers(request.sceneryAnswers().toString());
         question.setType(request.type());

@@ -124,6 +124,7 @@ public class NetworkTrailService {
             items.add(new NetworkTrailItem(
                     question.getId(),
                     question.getTitle(),
+                    question.getDescription(),
                     question.getType().name(),
                     question.getDifficulty().name(),
                     status));

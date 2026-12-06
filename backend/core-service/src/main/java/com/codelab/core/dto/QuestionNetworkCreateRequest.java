@@ -12,6 +12,9 @@ public record QuestionNetworkCreateRequest(
         @Size(max = 3000)
         String title,
 
+        @Size(max = 5000)
+        String description,
+
         @NotNull
         JsonNode scenery,
 

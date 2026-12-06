@@ -84,10 +84,22 @@ export function StudentPlaygroundPage({ questionId }: { questionId: number }) {
         return
       }
 
+      const refreshUserStats = () => {
+        window.setTimeout(() => {
+          void authFetch(`${API_BASE_URL}/api/users/me`)
+            .then((meRes) => (meRes.ok ? meRes.json() : null))
+            .then((me) => {
+              if (me) setUser(me)
+            })
+            .catch(() => {})
+        }, 400)
+      }
+
       const result = await response.json()
       if (isFinalStatus(result.verificationStatus)) {
         setReviewResult(result)
         setSubmitting(false)
+        if (result.verificationStatus === 'APPROVED') refreshUserStats()
         return
       }
 
@@ -106,6 +118,7 @@ export function StudentPlaygroundPage({ questionId }: { questionId: number }) {
             if (isFinalStatus(data.verificationStatus)) {
               setReviewResult(data)
               setSubmitting(false)
+              if (data.verificationStatus === 'APPROVED') refreshUserStats()
               return
             }
           }

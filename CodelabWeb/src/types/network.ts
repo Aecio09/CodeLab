@@ -90,6 +90,7 @@ export type LabStatus = 'COMPLETED' | 'AVAILABLE' | 'LOCKED'
 export type NetworkTrailItem = {
   questionId: number
   title: string
+  description?: string | null
   type: string
   difficulty: string
   status: LabStatus

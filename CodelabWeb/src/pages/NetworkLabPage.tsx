@@ -276,6 +276,28 @@ export function NetworkLabPage({ questionId }: { questionId: number }) {
               </div>
             )}
 
+            {lab.question?.description && (
+              <section
+                aria-labelledby="lab-statement-title"
+                className="shrink-0 overflow-hidden rounded-lg border-[0.5px] border-cyan-400/20 bg-trail-surface/95 shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
+              >
+                <div className="flex items-center gap-2 border-b-[0.5px] border-trail-line bg-trail-background/40 px-4 py-2">
+                  <span className="material-symbols-outlined text-[16px] text-trail-cyan" aria-hidden="true">
+                    assignment
+                  </span>
+                  <span
+                    id="lab-statement-title"
+                    className="font-mono text-[10px] uppercase tracking-wider text-trail-cyan"
+                  >
+                    Enunciado
+                  </span>
+                </div>
+                <p className="px-4 py-3 text-sm leading-relaxed text-neutral-200">
+                  {lab.question.description}
+                </p>
+              </section>
+            )}
+
             <section className="flex h-[280px] shrink-0 flex-col overflow-hidden rounded-lg border-[0.5px] border-trail-line bg-trail-surface/95 shadow-[0_12px_40px_rgba(0,0,0,0.55)]">
               <div className="flex shrink-0 flex-wrap items-center gap-2 border-b-[0.5px] border-trail-line bg-trail-background/40 px-4 py-2.5">
                 <span className="material-symbols-outlined text-[16px] text-trail-muted" aria-hidden="true">
